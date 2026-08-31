@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # CORS 설정 추가
+          globalcors:
+            cors-configurations:
+              '[/**]':                    # 모든 API 경로에 CORS 적용
+                allowedOrigins: "*"       # 어디서든 호출 가능. 실무에서는 대신 프론트엔즈 주소를 지정한다.
+                allowedMethods:           # 허용할 HTTP 메서드
+                  - GET
+                  - POST
+                  - PUT
+                  - DELETE
+                  - OPTIONS
+                allowedHeaders: "*"       # Content-Type 등
+                allowCredentials: false   # JWT 사용 시 false
+
+          routes:
+            # member-service 라우팅
+            - id: member-service
+              uri: lb://MEMBER-SERVICE
+              predicates:
+                - Path=/api/members/**
+
+            # review-service 라우팅
+            - id: review-service
+              uri: lb://REVIEW-SERVICE
+              predicates:
+                  - Path=/api/reviews/**
+
+server:
+  port: 8080
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
